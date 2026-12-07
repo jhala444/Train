@@ -29,16 +29,14 @@ jobs:
           python-version: '3.11'
 
       - name: Install Node dependencies
-        working-directory: ./bullet-train-short
         run: npm ci || npm install
 
       - name: Run render script
-        working-directory: ./bullet-train-short
         run: node render.mjs
 
       - name: Upload rendered video
         uses: actions/upload-artifact@v4
         with:
           name: rendered-short
-          path: bullet-train-short/**/*.mp4
+          path: "**/*.mp4"
           
