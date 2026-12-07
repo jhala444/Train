@@ -1,0 +1,46 @@
+name: Render Bullet Train Video
+
+on:
+  workflow_dispatch: # Allows manual trigger from the Actions tab
+  push:
+    branches: [ main ]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Install FFmpeg and browser system dependencies (needed if render.mjs uses Puppeteer/Playwright)
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2
+
+      # Optional: Only needed if sfx.wav isn't committed and must be regenerated
+      - name: Setup Python (if generating audio)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node dependencies
+        working-directory: ./bullet-train-short
+        run: npm ci || npm install
+
+      - name: Run render script
+        working-directory: ./bullet-train-short
+        run: node render.mjs
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-short
+          path: bullet-train-short/*.mp4 # Update path/extension if render.mjs outputs elsewhere
+          
