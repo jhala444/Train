@@ -21,17 +21,26 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64
+          sudo apt-get install -y ffmpeg unzip libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
+      - name: Unzip if needed and locate project
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          PROJECT_DIR=$(dirname "$(find . -name "render.mjs" | head -n 1)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "Found project in: $PROJECT_DIR"
+
       - name: Install Node dependencies
-        run: npm ci || npm install
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm install
 
       - name: Run render script
+        working-directory: ${{ env.PROJECT_DIR }}
         run: node render.mjs
 
       - name: Upload rendered video
